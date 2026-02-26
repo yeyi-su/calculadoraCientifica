@@ -1,132 +1,128 @@
-var pantalla = document.getElementsByClassName("pantalla");
-var teclas = document.getElementsByName("tecla");
-var operadores = document.getElementsByName("operador");
-const borrar = document.getElementsByName("borrar");
-const igual = document.getElementsByName("igual");
-const borrar1 = document.getElementsByName("borrar1");
-var actual, anterior, operacion;
+const pantalla = document.querySelector(".pantalla");
+const botones = document.querySelectorAll("button");
 
-actual = "";
-anterior = "";
-operacion = "";
+let expresion = "";
+let modo = "DEG"; // Modo inicial
 
-teclas.forEach(
-    function(tecla) {
-        tecla.addEventListener("click", function() 
-        {
-            actual += tecla.innerText;
-            pantalla[0].textContent = actual;
-        });
+const degBtn = document.getElementById("degBtn");
+const radBtn = document.getElementById("radBtn");
+
+// ===============================
+// CAMBIO DE MODO DEG / RAD
+// ===============================
+
+degBtn.addEventListener("click", () => {
+    modo = "DEG";
+    degBtn.style.background = "#00e676";
+    radBtn.style.background = "#5c6bc0";
 });
 
-borrar1.forEach(function(borrar1) 
-{
-    borrar1.addEventListener("click", function() 
-    {
-        pantalla[0].textContent = pantalla[0].textContent.substring( 0 , pantalla[0].textContent.length - 1);
-        actual = pantalla[0].textContent;
-    });
+radBtn.addEventListener("click", () => {
+    modo = "RAD";
+    radBtn.style.background = "#00e676";
+    degBtn.style.background = "#5c6bc0";
 });
 
-borrar.forEach(function(borrar) {
-    borrar.addEventListener("click", function() {
-        pantalla[0].textContent = "";
-        actual = "";
-        anterior = "";
-        operacion = "";
-    });
-});
+// ===============================
+// CONVERSIÓN A RADIANES
+// ===============================
 
-operadores.forEach(function(operador) {
-    operador.addEventListener("click", function() 
-    {
-        if (actual != "") 
-        {
-            anterior = actual;
-            actual = ""                               
-        }      
-        operacion = operador.innerText;  
-    });
-});
-
-igual.forEach(function(igual) 
-{
-    igual.addEventListener("click", function() 
-    {
-        actual = pantalla[0].textContent;
-        anterior = parseFloat(anterior);
-        actual = parseFloat(actual);
-        switch(operacion)
-        {
-            case "+":
-                     pantalla[0].textContent = "" + (anterior + actual);
-                     break;
-            case "-":
-                     pantalla[0].textContent = "" + (anterior - actual);
-                     break;
-            case "*":
-                     pantalla[0].textContent = "" + (anterior * actual);
-                     break;
-            case "/":
-                     pantalla[0].textContent = "" + (anterior / actual);
-                     break;              
-        }
-        actual = pantalla[0].textContent
-
-    });
-});
-const cientificas = document.getElementsByName("cientifica");
-
-function toRadians(grados){
+function toRadians(grados) {
     return grados * (Math.PI / 180);
 }
 
-cientificas.forEach(function(boton){
+// ===============================
+// EVALUAR EXPRESIÓN
+// ===============================
 
-    boton.addEventListener("click", function(){
+function evaluar(expr) {
+    try {
 
-        let valor = parseFloat(pantalla[0].textContent);
+        // Potencia ^
+        expr = expr.replace(/\^/g, "**");
 
-        if(isNaN(valor) && boton.dataset.func !== "pi"){
-            pantalla[0].textContent = "Error";
+        // π
+        expr = expr.replace(/π/g, Math.PI);
+
+        // SIN
+        expr = expr.replace(/sin\((.*?)\)/g, (_, v) =>
+            `Math.sin(${modo === "DEG" ? toRadians(eval(v)) : eval(v)})`
+        );
+
+        // COS
+        expr = expr.replace(/cos\((.*?)\)/g, (_, v) =>
+            `Math.cos(${modo === "DEG" ? toRadians(eval(v)) : eval(v)})`
+        );
+
+        // TAN
+        expr = expr.replace(/tan\((.*?)\)/g, (_, v) =>
+            `Math.tan(${modo === "DEG" ? toRadians(eval(v)) : eval(v)})`
+        );
+
+        // LOG base 10
+        expr = expr.replace(/log\((.*?)\)/g, (_, v) =>
+            `Math.log10(${eval(v)})`
+        );
+
+        // LN
+        expr = expr.replace(/ln\((.*?)\)/g, (_, v) =>
+            `Math.log(${eval(v)})`
+        );
+
+        // RAÍZ
+        expr = expr.replace(/√\((.*?)\)/g, (_, v) =>
+            `Math.sqrt(${eval(v)})`
+        );
+
+        let resultado = Function("return " + expr)();
+
+        if (!isFinite(resultado)) return "Error";
+
+        return resultado;
+
+    } catch {
+        return "Error";
+    }
+}
+
+// ===============================
+// MANEJO DE BOTONES
+// ===============================
+
+botones.forEach(boton => {
+    boton.addEventListener("click", () => {
+
+        const valor = boton.innerText;
+
+        // AC
+        if (valor === "AC") {
+            expresion = "";
+            pantalla.textContent = "";
             return;
         }
 
-        switch(boton.dataset.func){
-
-            case "sqrt":
-                pantalla[0].textContent = Math.sqrt(valor);
-                break;
-
-            case "pow2":
-                pantalla[0].textContent = Math.pow(valor,2);
-                break;
-
-            case "sin":
-                pantalla[0].textContent = Math.sin(toRadians(valor));
-                break;
-
-            case "cos":
-                pantalla[0].textContent = Math.cos(toRadians(valor));
-                break;
-
-            case "tan":
-                pantalla[0].textContent = Math.tan(toRadians(valor));
-                break;
-
-            case "log":
-                pantalla[0].textContent = Math.log10(valor);
-                break;
-
-            case "ln":
-                pantalla[0].textContent = Math.log(valor);
-                break;
-
-            case "pi":
-                pantalla[0].textContent = Math.PI;
-                break;
+        // DEL
+        if (valor === "DEL") {
+            expresion = expresion.slice(0, -1);
+            pantalla.textContent = expresion;
+            return;
         }
 
-        actual = pantalla[0].textContent;
+        // =
+        if (valor === "=") {
+            const resultado = evaluar(expresion);
+            pantalla.textContent = resultado;
+            expresion = resultado.toString();
+            return;
+        }
+
+        // Evitar que DEG/RAD se agreguen a la expresión
+        if (valor === "DEG" || valor === "RAD") {
+            return;
+        }
+
+        // Agregar a expresión
+        expresion += valor;
+        pantalla.textContent = expresion;
     });
 });

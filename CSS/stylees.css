@@ -33,7 +33,46 @@ body{
     overflow-x: auto;
 }
 
-/*  GRID PARA ORDENAR BOTONES */
+/* ============================= */
+/* BOTONES CIENTÍFICOS */
+/* ============================= */
+
+.operadorescientificos{
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.operadorescientificos button{
+    height: 55px;
+    border: none;
+    border-radius: 12px;
+    background: #5c6bc0;
+    color: white;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.operadorescientificos button:hover{
+    background: #7986cb;
+    transform: scale(1.05);
+}
+
+/* Botones DEG y RAD */
+#degBtn, #radBtn {
+    background: #7182f1;
+}
+
+#degBtn:hover, #radBtn:hover {
+    background: #6073ee;
+}
+
+/* ============================= */
+/* TECLADO NUMÉRICO */
+/* ============================= */
+
 .teclado{
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -41,7 +80,6 @@ body{
 }
 
 .teclado button{
-    width: 100%;
     height: 55px;
     border: none;
     border-radius: 12px;
@@ -49,7 +87,6 @@ body{
     cursor: pointer;
     transition: all 0.2s ease;
 }
-
 
 /* Números */
 button[name="tecla"]{
@@ -75,7 +112,7 @@ button[name="operador"]:hover{
 
 /* Igual */
 button[name="igual"]{
-    background:gray;
+    background: gray;
     color: white;
 }
 
@@ -95,33 +132,4 @@ button[name="borrar"]:hover,
 button[name="borrar1"]:hover{
     background: #f44336;
     transform: scale(1.05);
-}
-
-/* Científica */
-button[name="cientifica"]{
-    background: pink;
-    color: white;
-
-}
-
-button[name="cientifica"]:hover{
-    background: #5c6bc0;
-
-}
-.operadorescientificos{
-
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 8px;
-}
-.operadorescientificos{
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 8px;
-}
-
-.operadorescientificos button{
-    width: 100%;
-    height: 55px;  
-    border-radius: 12px; 
 }
